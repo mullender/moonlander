@@ -55,17 +55,18 @@ describe('applyImpact', () => {
   it('side hull impacts escalate that thruster tier by one per hit', () => {
     const st = freshDamage();
     // gentle-but-damaging side knocks (hard hits would breach the hull first)
-    applyImpact(st, 'hull', 2, -1, always);
+    const speed = HULL_SAFE_IMPACT + 0.8;
+    applyImpact(st, 'hull', speed, -1, always);
     expect(st.thrusterL).toBe(ThrusterTier.REDUCED);
     expect(st.thrusterR).toBe(ThrusterTier.OK);
-    applyImpact(st, 'hull', 2, -1, always);
+    applyImpact(st, 'hull', speed, -1, always);
     expect(st.thrusterL).toBe(ThrusterTier.CUTOFFS);
-    applyImpact(st, 'hull', 2, -1, always);
+    applyImpact(st, 'hull', speed, -1, always);
     expect(st.thrusterL).toBe(ThrusterTier.MISFIRE);
-    applyImpact(st, 'hull', 2, -1, always);
+    applyImpact(st, 'hull', speed, -1, always);
     expect(st.thrusterL).toBe(ThrusterTier.STUCK_ON);
     // does not escalate past STUCK_ON, and the ship survived the taps
-    applyImpact(st, 'hull', 2, -1, always);
+    applyImpact(st, 'hull', speed, -1, always);
     expect(st.thrusterL).toBe(ThrusterTier.STUCK_ON);
     expect(st.destroyed).toBe(false);
   });

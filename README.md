@@ -48,12 +48,12 @@ Set **CONTROLLER: BINARY** in options to make any trigger pull a full burst.
 ## How to play
 
 - The only way to move — and rotate — the ship is asymmetric thrust from the
-  two downward-facing side thrusters. Both at ~50% duty hovers level.
+  two downward-facing side thrusters. Both at just under 50% duty hovers level.
 - Land on the cyan destination pad with **both legs**, close to level, at low
   speed, and stay settled for one second.
 - The velocity readout is green when safe to land, yellow when risky, red when
   any impact means instant destruction.
-- Legs tolerate touchdowns up to 3 m/s; the hull is more fragile. Hard side
+- Legs tolerate touchdowns up to 4 m/s; the hull is more fragile. Hard side
   knocks can damage that side's thruster (reduced thrust → cut-offs →
   misfires → stuck wide open) and spring fuel leaks. Damage is cumulative and
   the ship explodes past its capacity.

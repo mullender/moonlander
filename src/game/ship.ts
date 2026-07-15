@@ -125,6 +125,11 @@ export class ShipSim {
   private accumulator = 0;
   private readonly thrustForce: number;
 
+  // per-physics-step impact accumulation (see post-solve handler)
+  private stepImpulse = 0;
+  private stepHitHull = false;
+  private stepSide: -1 | 0 | 1 = 0;
+
   constructor(level: LevelDef) {
     this.fuelMax = levelFuel(level);
     this.fuel = this.fuelMax;
@@ -179,29 +184,23 @@ export class ShipSim {
     // --- collision handling ---
     this.world.on('begin-contact', (c) => this.onContactChange(c, +1));
     this.world.on('end-contact', (c) => this.onContactChange(c, -1));
+    // Impulses are accumulated across all contacts within one physics step
+    // (a flat two-leg touchdown splits the stop across two contacts — judged
+    // individually they'd understate how hard the ship actually hit).
     this.world.on('post-solve', (contact, impulse) => {
       const shipFix = this.shipFixtureOf(contact);
       if (!shipFix || this.damage.destroyed || this.won) return;
       const tag = shipFix.getUserData() as FixtureTag;
       let total = 0;
       for (const ni of impulse.normalImpulses) total += ni;
-      const speed = total / this.body.getMass(); // Δv ≈ impact speed
-      if (speed < 0.6) return;
-      const part = tag.kind === 'hull' ? 'hull' : 'leg';
-      // which half of the ship got hit → thruster damage side
-      let side: -1 | 0 | 1 = 0;
-      if (part === 'hull') {
+      this.stepImpulse += total;
+      if (tag.kind === 'hull') {
+        this.stepHitHull = true;
         const wm = contact.getWorldManifold(null);
         if (wm && wm.points.length > 0) {
           const local = this.body.getLocalPoint(wm.points[0]);
-          side = local.x < -0.5 ? -1 : local.x > 0.5 ? 1 : 0;
+          this.stepSide = local.x < -0.5 ? -1 : local.x > 0.5 ? 1 : 0;
         }
-      }
-      const evts = applyImpact(this.damage, part, speed, side);
-      this.syncThrusterTiers();
-      this.pendingEvents.push(...evts);
-      if (evts.length === 0 && speed > 1.2) {
-        this.pendingEvents.push({ kind: 'impact', amount: 0 }); // audible bump
       }
     });
   }
@@ -337,7 +336,24 @@ export class ShipSim {
         this.outR = 0;
       }
 
+      this.stepImpulse = 0;
+      this.stepHitHull = false;
+      this.stepSide = 0;
       this.world.step(h, PHYSICS_VEL_ITERS, PHYSICS_POS_ITERS);
+
+      // resolve the accumulated impact for this step (Δv ≈ impact speed)
+      if (!this.destroyed && !this.won) {
+        const speed = this.stepImpulse / this.body.getMass();
+        if (speed >= 0.6) {
+          const part = this.stepHitHull ? 'hull' : 'leg';
+          const evts = applyImpact(this.damage, part, speed, this.stepSide);
+          this.syncThrusterTiers();
+          this.pendingEvents.push(...evts);
+          if (evts.length === 0 && speed > 1.2) {
+            this.pendingEvents.push({ kind: 'impact', amount: 0 }); // audible bump
+          }
+        }
+      }
     }
 
     events.push(...this.pendingEvents);

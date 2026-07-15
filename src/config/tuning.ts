@@ -11,7 +11,7 @@
 // ---------------------------------------------------------------------------
 export const WORLD_W = 100; // playfield width in world units
 export const WORLD_H = 62.5; // playfield height (16:10)
-export const GRAVITY = 6.0; // m/s^2, shared by all levels
+export const GRAVITY = 4.5; // m/s^2, shared by all levels (arcade-gentle)
 export const PHYSICS_DT = 1 / 120; // fixed physics timestep (s)
 export const PHYSICS_VEL_ITERS = 8;
 export const PHYSICS_POS_ITERS = 3;
@@ -26,7 +26,7 @@ export const SHIP_LEG_DROP = 1.7; // leg foot y below hull center
 export const SHIP_DENSITY = 1.0;
 export const SHIP_FRICTION = 0.55;
 export const SHIP_RESTITUTION = 0.08;
-export const SHIP_ANGULAR_DAMPING = 0.9; // helps the "decent inertia" feel
+export const SHIP_ANGULAR_DAMPING = 1.4; // arcade: ship steadies itself faster
 export const SHIP_LINEAR_DAMPING = 0.02;
 
 // ---------------------------------------------------------------------------
@@ -34,10 +34,11 @@ export const SHIP_LINEAR_DAMPING = 0.02;
 // ---------------------------------------------------------------------------
 /**
  * Each thruster at full throttle produces mass * GRAVITY * THRUST_FACTOR of
- * force, so a ~50% duty cycle on both thrusters hovers the ship level
- * (2 thrusters * 0.5 duty * 1.0 factor = 1 g).
+ * force. At 1.15 a ~43% duty cycle on both thrusters hovers the ship level
+ * (close to the "±50%" design point) with extra headroom for arcade-style
+ * recoveries from botched approaches.
  */
-export const THRUST_FACTOR = 1.0;
+export const THRUST_FACTOR = 1.15;
 export const THRUST_X_OFFSET = 1.55; // where thrust is applied (lever arm)
 export const THRUST_RAMP_UP = 18; // throttle response, 1/s (snappy but not instant)
 export const THRUST_RAMP_DOWN = 26;
@@ -55,23 +56,23 @@ export const FUEL_LEAK_RATES = [0, 2.2, 4.5, 8.0]; // units/s by leak severity
 // ---------------------------------------------------------------------------
 // Velocity display / landing thresholds
 // ---------------------------------------------------------------------------
-export const VEL_SAFE = 3.0; // green below this — legs land safely
-export const VEL_WARN = 8.0; // yellow below, red at/above (red = instant kill)
-export const LEG_SAFE_IMPACT = 3.0; // m/s: legs take no damage below this
-export const HULL_SAFE_IMPACT = 1.5; // m/s: hull takes no damage below this
+export const VEL_SAFE = 4.0; // green below this — legs land safely
+export const VEL_WARN = 10.0; // yellow below, red at/above (red = instant kill)
+export const LEG_SAFE_IMPACT = 4.0; // m/s: legs take no damage below this
+export const HULL_SAFE_IMPACT = 2.2; // m/s: hull takes no damage below this
 
 // ---------------------------------------------------------------------------
 // Damage model
 // ---------------------------------------------------------------------------
 export const DAMAGE_CAPACITY = 100; // total damage before the ship explodes
-export const LEG_DAMAGE_COEF = 9; // damage per m/s above LEG_SAFE_IMPACT
-export const HULL_DAMAGE_COEF = 15; // damage per m/s above HULL_SAFE_IMPACT
+export const LEG_DAMAGE_COEF = 7; // damage per m/s above LEG_SAFE_IMPACT
+export const HULL_DAMAGE_COEF = 11; // damage per m/s above HULL_SAFE_IMPACT
 /** Instant kill at/above this impact speed regardless of remaining capacity
  * (≈ a drop from ~2 ship heights under gravity). */
-export const INSTANT_KILL_IMPACT = 8.0;
+export const INSTANT_KILL_IMPACT = 10.0;
 /** Sustained pressing/grinding into walls or ceiling: damage per second,
  * scaled by how hard the ship is being pushed into the surface. */
-export const GRIND_DAMAGE_PER_S = 34;
+export const GRIND_DAMAGE_PER_S = 26;
 export const GRIND_KILL_SECONDS = 3.0; // continuous grinding kills in ~3 s
 export const HULL_LOW_FRACTION = 0.3; // DANGER: HULL INTEGRITY LOW below this
 
@@ -94,9 +95,9 @@ export const MISFIRE_DURATION: [number, number] = [0.2, 0.6];
 // Win condition
 // ---------------------------------------------------------------------------
 export const WIN_SETTLE_TIME = 1.0; // s below thresholds, both legs down
-export const WIN_MAX_SPEED = 0.35; // m/s
-export const WIN_MAX_ANG_VEL = 0.25; // rad/s
-export const WIN_MAX_TILT = 0.14; // rad (~8 deg) — must be level
+export const WIN_MAX_SPEED = 0.5; // m/s
+export const WIN_MAX_ANG_VEL = 0.3; // rad/s
+export const WIN_MAX_TILT = 0.18; // rad (~10 deg) — must be near-level
 
 // ---------------------------------------------------------------------------
 // Platforms
