@@ -1,0 +1,27 @@
+{
+  "name": "retro-thrust",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Retro 2D lander game with double thrusters, CRT vector aesthetics, and maze-like levels",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "reset-progress": "echo 'Open the game with ?reset appended to the URL, e.g. http://localhost:5173/?reset'",
+    "unlock-all": "echo 'Open the game with ?unlockall appended to the URL, e.g. http://localhost:5173/?unlockall'"
+  },
+  "dependencies": {
+    "planck": "^1.4.2",
+    "typegpu": "^0.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@webgpu/types": "^0.1.64",
+    "typescript": "^5.8.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.0"
+  }
+}

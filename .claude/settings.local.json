@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --version)",
+      "Bash(git init *)",
+      "Bash(npm install *)",
+      "Bash(node --input-type=module -e ' *)",
+      "Bash(node scripts/gen-midi.ts)",
+      "Bash(xxd media/music_loop_100bpm_4bars.mid)",
+      "Bash(npx tsc *)",
+      "Bash(npm i *)",
+      "Bash(npx vitest *)",
+      "Bash(sips -g pixelWidth -g pixelHeight screenshots/01-main-menu.png)",
+      "Bash(npm run *)",
+      "Bash(nohup npx vite preview --port 4173)",
+      "Bash(curl -s -o /dev/null -w '%{http_code}' http://localhost:4173/)",
+      "Bash(pkill -f \"vite preview\")",
+      "Bash(sips -g pixelWidth screenshots/*.png)",
+      "Bash(git add *)",
+      "Bash(git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m 'Retro Thrust: complete vector-CRT lander game *)"
+    ]
+  }
+}
